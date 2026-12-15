@@ -43,5 +43,5 @@ theorem sum_altSum (x : Int) (xs : List (List Int)) :
 -- The sum of alternating sums of x ∷ xs only depends on x
 theorem altSum_subs (x : Int) (xs : List Int) :
     ((subs (x :: xs)).map altSum).sum = x * 2 ^ xs.length := by
-  simp only [subs, List.map_append, List.sum_append, sum_altSum, subs_length xs]
+  simp only [subs, List.map_append, List.sum_append, sum_altSum, subs_length]
   grind

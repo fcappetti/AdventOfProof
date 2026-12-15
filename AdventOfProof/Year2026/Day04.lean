@@ -141,22 +141,15 @@ def ℒ : Model where
   𝕋        := Nat
   lt       := Nat.lt
   lt_trans := Nat.lt_trans
-  truth_p  := fun | 0 => false | _ => true
+  truth_p  := Nat.blt 0
 
 instance (n : Nat) : OfNat ℒ.𝕋 n where
   ofNat := n
 
 -- It is not true that, for all A, we can prove that "later A implies A"
 theorem futureIsNotNow : (∀ A, Proof (◇ A ⇒ A)) → False := by
-  intro hcontra
-  have hvalid := soundness ℒ (hcontra 𝕡)
-  have sat_later_𝕡 : sat ℒ 0 (◇ 𝕡) := by
-    simp [sat]
-    exact ⟨1, Nat.zero_lt_one, IsTrue.yes⟩
-  have sat_now_𝕡 : sat ℒ 0 𝕡 := by
-    simp [valid, sat] at hvalid
-    exact hvalid _ _ Nat.zero_lt_one IsTrue.yes
-  have unsat_now_𝕡 : ¬ sat ℒ 0 𝕡 := by
-    simp [sat]
-    contradiction
-  contradiction
+  intro h
+  suffices 0 ⊩[ℒ] 𝕡 by contradiction
+  have : ⋆⊩[ℒ] ◇ 𝕡 ⇒ 𝕡 := soundness ℒ (h 𝕡)
+  simp [valid, sat] at this
+  exact this _ _ Nat.zero_lt_one IsTrue.yes
